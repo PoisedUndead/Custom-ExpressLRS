@@ -13,11 +13,13 @@ connectionState_e connectionState = connected;
 bool crsfBatterySensorDetected = false;
 bool crsfBaroSensorDetected = false;
 
-// crsf_protocol.h only provides htobe24 for non-Linux (firmware) builds
+// crsf_protocol.h only provides htobe24 for non-Linux builds (firmware, and native on macOS)
+#if defined(__linux__)
 static inline uint32_t htobe24(uint32_t val)
 {
     return ((val & 0xff) << 16) | (val & 0xff00) | ((val >> 16) & 0xff);
 }
+#endif
 
 using std::min;
 #include "../../src/rx-serial/SerialIO.cpp"
@@ -59,7 +61,7 @@ static uint8_t payloadLen(const std::vector<uint8_t> &frame) { return frame[1] -
 
 static void test_turbine_rpm_payload_size()
 {
-    SerialHoTT_TLM hott(stream, stream);
+    SerialHoTT_TLM hott(stream, stream, UNDEF_PIN, 0);
     hott.escIsTurbine = true;
     connector.frames.clear();
     hott.sendCRSFrpm(100000, ESC);
@@ -71,7 +73,7 @@ static void test_turbine_rpm_payload_size()
 
 static void test_turbine_temp_payload_size()
 {
-    SerialHoTT_TLM hott(stream, stream);
+    SerialHoTT_TLM hott(stream, stream, UNDEF_PIN, 0);
     hott.escIsTurbine = true;
     connector.frames.clear();
     hott.sendCRSFtemp(100000, ESC);
@@ -83,7 +85,7 @@ static void test_turbine_temp_payload_size()
 
 static void test_esc_payload_sizes()
 {
-    SerialHoTT_TLM hott(stream, stream);
+    SerialHoTT_TLM hott(stream, stream, UNDEF_PIN, 0);
     hott.escIsTurbine = false;
     connector.frames.clear();
     hott.sendCRSFrpm(100000, ESC);
